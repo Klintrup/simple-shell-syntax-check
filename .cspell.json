@@ -1,0 +1,13 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "ignorePaths": [
+    "**/.git/**",
+    ".github",
+    "megalinter-reports",
+    ".*",
+    "*-megalinter_file_names_cspell.txt"
+  ],
+  "words": [
+  ]
+}
