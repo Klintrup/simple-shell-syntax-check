@@ -8,8 +8,5 @@
     ".*",
     "*-megalinter_file_names_cspell.txt"
   ],
-  "words": [
-    "Klintrup",
-    "Codacy"
-  ]
+  "words": ["Klintrup", "Codacy"]
 }
