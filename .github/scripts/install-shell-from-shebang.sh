@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+package_metadata_refreshed=false
+
 find_shell_from_shebang() {
   local fn_file="${1}"
   local fn_shell
@@ -24,12 +26,24 @@ install_package() {
   . /etc/os-release
   case $ID in
     debian | ubuntu | linuxmint)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo apt-get update || return $?
+        package_metadata_refreshed=true
+      fi
       sudo apt-get install -y "${package}"
       ;;
     centos | rhel | fedora)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo yum makecache || return $?
+        package_metadata_refreshed=true
+      fi
       sudo yum install -y "${package}"
       ;;
     opensuse*)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo zypper refresh || return $?
+        package_metadata_refreshed=true
+      fi
       sudo zypper install -y "${package}"
       ;;
     *)
@@ -48,6 +62,8 @@ install_shell_if_missing() {
   fi
 }
 
+set -x
+
 declare -a files
 if [ "${#}" -eq "0" ]; then
   while IFS= read -r line; do
@@ -60,11 +76,11 @@ fi
 for for_file in "${files[@]}"; do
   echo ::group::"${for_file}"
   shell="$(find_shell_from_shebang "${for_file}")"
-  if is_supported_shell "${for_file}"; then
-    echo "shell identified as ${for_file}"
-    install_shell_if_missing "${for_file}"
+  if is_supported_shell "${shell}"; then
+    echo "shell identified as ${shell}"
+    install_shell_if_missing "${shell}"
   else
-    echo "unsupported shell ${for_file}, skipping"
+    echo "unsupported shell ${shell}, skipping"
   fi
   echo ::endgroup::
 done
