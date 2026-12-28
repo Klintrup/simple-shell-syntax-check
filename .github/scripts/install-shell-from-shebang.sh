@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+package_metadata_refreshed=false
+
 find_shell_from_shebang() {
   local fn_file="${1}"
   local fn_shell
@@ -24,12 +26,24 @@ install_package() {
   . /etc/os-release
   case $ID in
     debian | ubuntu | linuxmint)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo apt-get update || return $?
+        package_metadata_refreshed=true
+      fi
       sudo apt-get install -y "${package}"
       ;;
     centos | rhel | fedora)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo yum makecache || return $?
+        package_metadata_refreshed=true
+      fi
       sudo yum install -y "${package}"
       ;;
     opensuse*)
+      if [ "${package_metadata_refreshed}" = false ]; then
+        sudo zypper refresh || return $?
+        package_metadata_refreshed=true
+      fi
       sudo zypper install -y "${package}"
       ;;
     *)
