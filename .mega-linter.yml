@@ -1,0 +1,15 @@
+VALIDATE_ALL_CODEBASE: true
+DEFAULT_BRANCH: main
+SHOW_ELAPSED_TIME: true
+SECURITY_SUGGESTIONS: false
+FLAVOR_SUGGESTIONS: false
+
+FILTER_REGEX_EXCLUDE: >-
+  (^|/)(\.git|\.github|\.venv|venv|node_modules|dist|build|vendor|\.tox|\.mypy_cache|__pycache__)(/|$)
+
+SPELL_CSPELL_FILTER_REGEX_EXCLUDE: >-
+  \.(yml|yaml)$
+
+DISABLE_LINTERS:
+  - REPOSITORY_OSV_SCANNER
+  - MARKDOWN_MARKDOWN_TABLE_FORMATTER
