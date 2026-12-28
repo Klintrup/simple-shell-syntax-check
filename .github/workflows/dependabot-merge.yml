@@ -54,4 +54,5 @@ jobs:
 
           gh pr merge "$PR_URL" \
             --squash \
+            --auto \
             --match-head-commit "$HEAD_SHA"
