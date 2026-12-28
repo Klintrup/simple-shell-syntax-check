@@ -62,11 +62,11 @@ fi
 for for_file in "${files[@]}"; do
   echo ::group::"${for_file}"
   shell="$(find_shell_from_shebang "${for_file}")"
-  if is_supported_shell "${for_file}"; then
-    echo "shell identified as ${for_file}"
-    install_shell_if_missing "${for_file}"
+  if is_supported_shell "${shell}"; then
+    echo "shell identified as ${shell}"
+    install_shell_if_missing "${shell}"
   else
-    echo "unsupported shell ${for_file}, skipping"
+    echo "unsupported shell ${shell}, skipping"
   fi
   echo ::endgroup::
 done
