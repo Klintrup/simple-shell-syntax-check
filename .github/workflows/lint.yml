@@ -40,7 +40,7 @@ jobs:
     strategy:
       matrix:
         # https://github.com/actions/runner-images
-        ubuntu-release: ["22.04", "24.04"]
+        ubuntu-release: ["slim", "22.04", "24.04", "26.04", "22.04-arm", "24.04-arm", "26.04-arm"]
     runs-on: ubuntu-${{ matrix.ubuntu-release }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -54,7 +54,7 @@ jobs:
     strategy:
       matrix:
         # https://github.com/actions/runner-images
-        ubuntu-release: ["22.04", "24.04"]
+        ubuntu-release: ["slim", "22.04", "24.04", "26.04", "22.04-arm", "24.04-arm", "26.04-arm"]
     runs-on: ubuntu-${{ matrix.ubuntu-release }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -87,6 +87,6 @@ jobs:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
       - name: Prettify code
-        uses: creyD/prettier_action@v4.3
+        uses: creyD/prettier_action@8c18391fdc98ed0d884c6345f03975edac71b8f0 # v4.6
         with:
           prettier_options: --write ${{ needs.list-files.outputs.md-changed-files }}

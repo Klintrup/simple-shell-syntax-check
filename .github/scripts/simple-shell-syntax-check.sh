@@ -65,11 +65,13 @@ find_shell_from_shebang() {
 
 print_header() {
   if [ -z "${GITHUB_STEP_SUMMARY+x}" ]; then return 0; fi
-  echo "" >> "${GITHUB_STEP_SUMMARY}"
-  echo "# Checked files" >> "${GITHUB_STEP_SUMMARY}"
-  echo "" >> "${GITHUB_STEP_SUMMARY}"
-  echo "| file | shell | status | comment |" >> "${GITHUB_STEP_SUMMARY}"
-  echo "| ---- | ----- | :----: | ------- |" >> "${GITHUB_STEP_SUMMARY}"
+  {
+    echo ""
+    echo "# Checked files"
+    echo ""
+    echo "| file | shell | status | comment |"
+    echo "| ---- | ----- | :----: | ------- |"
+  } >> "${GITHUB_STEP_SUMMARY}"
 }
 
 print_summary() {

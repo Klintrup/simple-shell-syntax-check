@@ -1,0 +1,58 @@
+name: Dependabot auto-merge
+
+on:
+  workflow_call:
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      pull-requests: read
+
+    outputs:
+      update-type: ${{ steps.metadata.outputs.update-type }}
+      previous-version: ${{ steps.metadata.outputs.previous-version }}
+      new-version: ${{ steps.metadata.outputs.new-version }}
+      dependencies: ${{ steps.metadata.outputs.updated-dependencies-json }}
+
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
+        with:
+          github-token: ${{ github.token }}
+
+  merge:
+    runs-on: ubuntu-latest
+    needs: metadata
+    if: |
+      needs.metadata.outputs.update-type == 'version-update:semver-minor' ||
+      needs.metadata.outputs.update-type == 'version-update:semver-patch'
+
+    steps:
+      - name: Merge minor and patch updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIOUS_VERSION: ${{ needs.metadata.outputs.previous-version }}
+          NEW_VERSION: ${{ needs.metadata.outputs.new-version }}
+          DEPENDENCIES: ${{ needs.metadata.outputs.dependencies }}
+        shell: bash
+        run: |
+          if ! jq -e 'type == "array" and length == 1' <<< "$DEPENDENCIES" >/dev/null; then
+            echo "Grouped or unknown update - manual review required"
+            exit 0
+          fi
+
+          if [[ ! "$PREVIOUS_VERSION" =~ ^v?[1-9][0-9]*\.[0-9]+(\.[0-9]+)?$ ]] ||
+             [[ ! "$NEW_VERSION" =~ ^v?[1-9][0-9]*\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Pre-1.0 or unrecognized version - manual review required"
+            exit 0
+          fi
+
+          gh pr merge "$PR_URL" \
+            --squash \
+            --auto \
+            --match-head-commit "$HEAD_SHA"
